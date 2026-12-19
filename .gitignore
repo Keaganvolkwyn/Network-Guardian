@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/data/*
+!/data/.gitkeep
+!/data/baseline.csv
+!/data/discovered.csv
+/reports/*
+!/reports/.gitkeep

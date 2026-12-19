@@ -1,0 +1,75 @@
+NETWORK GUARDIAN 2.0 — WX SOC WORKBENCH
+Live-only upgrade for the existing Day-01-Network-Guardian project.
+
+1. Close the existing GUI. Back up src/gui.py and src/collect_neighbors.ps1
+   outside the Git repository. Keep your verified baseline and reports.
+2. Extract this ZIP. Copy the CONTENTS of its src folder into the existing
+   project's src folder, replacing gui.py and collect_neighbors.ps1.
+   Copy tests/test_guardian_intel.py into the existing tests folder.
+   Copy requirements-wx.txt and SIEM-WAZUH.md into the project root.
+   The existing discovery.py, detection.py, inventory.py, reporting.py,
+   main.py, live_review.py and 17 tests are still required and unchanged.
+3. From the project root, using the existing Python 3.12 virtual environment:
+      python -m pip install --only-binary=:all: -r requirements-wx.txt
+      python -m unittest discover -s tests -v
+      python src/gui.py
+   Expect 29 tests if the original 17 and new 12 are present.
+4. For active discovery, services and offline MAC vendor lookup, install
+   Nmap for Windows from https://nmap.org/download.html (include Npcap).
+   Reopen the GUI after installation. It searches PATH and standard
+   Program Files Nmap folders. No Nmap binary is bundled.
+5. Select the authorised active adapter. First use Collect & review.
+   Check Compare verified baseline only if your private baseline belongs
+   to this network and its records were independently verified.
+6. For active discovery, use Use adapter scope, review the suggested CIDR,
+   and narrow it to the part of your own lab you are authorised to assess.
+   Check TCP services + assessment if desired; click Active discovery and
+   confirm authorisation. Only connected RFC1918 /24 or narrower accepted.
+   Nmap chooses its own route; do not use overlapping adapter subnets.
+   Maximum 32 responsive targets for service detection; narrow the scope
+   if service assessment is skipped. Scans have timeouts. No exploit NSE
+   scripts, credential guessing, stealth or automatic remediation.
+7. Optional CVE review: obtain an NVD CVE JSON 2.0 recent/modified feed
+   (.json or .json.gz) from https://nvd.nist.gov/vuln/data-feeds .
+   Select it using NVD feed… before an active service assessment.
+   Use a feed under 160 MB decompressed. Only exact known version CPE
+   candidates are matched; ranges and full applicability are not evaluated.
+   Check the vendor advisory and patch/backport status manually. No CVE feed
+   is included. No findings does not mean no vulnerabilities.
+8. For recurring passive collection, choose the interval and Start monitoring.
+   It runs only while the GUI is open; no overlapping jobs. Stop before
+   editing cases or switching networks. Stops on failed collection or
+   detected adapter address/gateway changes. This is not a background service.
+9. SIEM: optionally enable private JSONL, collect, then configure an
+   authorised Wazuh agent per SIEM-WAZUH.md. No SIEM data is sent directly.
+
+PRIVACY / PUBLICATION
+Everything visible in the GUI is live, not simulated. Use an authorised lab.
+Raw identifiers, asset context, notes, vulnerabilities and reports are private.
+Keep data/live_* and reports/* ignored by Git. Confirm:
+    git check-ignore data/live_context.json data/live_observed.csv data/live_baseline.csv reports/guardian_events.jsonl reports/example.sha256
+    git status --short --untracked-files=all
+Do not commit downloaded NVD feeds, real network screenshots or terminal history.
+Redact all sensitive identifiers, DNS/gateway/subnet, device metadata, software
+versions, findings and analyst evidence before posting or recording Loom.
+Synthetic fixtures exist only in tests and the existing CLI test path.
+
+SCOPE AND LIMITATIONS
+Passive collection depends on a nonempty Windows IPv4 neighbour table; even
+active mode uses it to validate the existing live evidence pipeline. Collection
+can fail if no eligible neighbour or duplicate-MAC records are available.
+Active results are separate observations; MAC-less devices cannot be judged
+against the verified baseline. Partial coverage; no UDP/IPv6/full-port scan,
+remote patch inventory or confirmed exploitability. Service assessment uses 25
+selected TCP ports; service names and versions may be inferred. Vendor prefix
+is not device identity. Monitoring is periodic passive snapshots, not packet
+capture or continuous IDS. Topology is a logical shared-segment view, not LLDP
+or physical switching. Evidence hashes are local checks, not signed immutable
+chain of custody. Case history is scoped to a single evidence run; recurring
+observations may repeat alerts. Protect the workspace with OS permissions.
+
+VALIDATION
+New backend tests: 12 passed in the development environment; Python sources
+syntax-checked. The existing 17 tests passed earlier on your PC, not rerun here.
+wxPython is not installed in the build environment; the GUI, Nmap, PowerShell,
+agent integration and combined 29-test run require validation on Windows.
